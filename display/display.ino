@@ -1,106 +1,64 @@
-const int segmentos[] = {9, 8, 7, 6, 5, 4, 3};
-const int botao[] = {13, 12, 11, 10};
-const int luz[] = {2, 1, 0};
+const int segmentos[] = {9, 8, 7, 6, 5, 4, 3}; //posições dos pinos dos botões
+const int botao[] = {13, 12, 11, 10}; //posições dos pinos dos botões
 
-int estadoB[4] = {HIGH, HIGH, HIGH, HIGH};
-int anterior[4] = {HIGH, HIGH, HIGH, HIGH};
+int estadoB[4] = {HIGH, HIGH, HIGH, HIGH}; //estados dos botões
+int anterior[4] = {HIGH, HIGH, HIGH, HIGH};//estados anteriores
 
-void mostrar(int a, int b, int c, int d){ //Função que traduz o valor binario para decimal
+//Estados dos Segmentos para cada número
+int estadoS[10][7] = {{HIGH, LOW, LOW, LOW, LOW, LOW, LOW}, //0
+                     {HIGH, HIGH, HIGH, LOW, HIGH, HIGH, LOW}, //1
+                     {LOW, HIGH, LOW, LOW, LOW, LOW, HIGH},//2
+                     {LOW, HIGH, LOW, LOW, HIGH, LOW, LOW},//3
+                     {LOW, LOW, HIGH, LOW, HIGH, HIGH, LOW},//4
+                     {LOW, LOW, LOW, HIGH, HIGH, LOW, LOW},//5
+                     {LOW, LOW, LOW, HIGH, LOW, LOW, LOW},//6
+                     {HIGH, HIGH, LOW, LOW, HIGH, HIGH, LOW},//7
+                     {LOW, LOW, LOW, LOW, LOW, LOW, LOW},//8
+                     {LOW, LOW, LOW, LOW, HIGH, LOW, LOW}};//9
 
-   if(a == HIGH && b == HIGH && c == HIGH && d == HIGH){ //0
-    digitalWrite(segmentos[0], HIGH);
-    digitalWrite(segmentos[1], LOW);
-    digitalWrite(segmentos[2], LOW);
-    digitalWrite(segmentos[3], LOW);
-    digitalWrite(segmentos[4], LOW);
-    digitalWrite(segmentos[5], LOW);
-    digitalWrite(segmentos[6], LOW);
-  }
-   if(a == LOW && b == HIGH && c == HIGH && d == HIGH){ //1
-    digitalWrite(segmentos[0], HIGH);
-    digitalWrite(segmentos[1], HIGH);
-    digitalWrite(segmentos[2], HIGH);
-    digitalWrite(segmentos[3], LOW);
-    digitalWrite(segmentos[4], HIGH);
-    digitalWrite(segmentos[5], HIGH);
-    digitalWrite(segmentos[6], LOW);
-  }
-  if(a == HIGH && b == LOW && c == HIGH && d == HIGH){//2
-    digitalWrite(segmentos[0], LOW);
-    digitalWrite(segmentos[1], HIGH);
-    digitalWrite(segmentos[2], LOW);
-    digitalWrite(segmentos[3], LOW);
-    digitalWrite(segmentos[4], LOW);
-    digitalWrite(segmentos[5], LOW);
-    digitalWrite(segmentos[6], HIGH);
-  }
-  if(a == LOW && b == LOW && c == HIGH && d == HIGH){//3
-    digitalWrite(segmentos[0], LOW);
-    digitalWrite(segmentos[1], HIGH);
-    digitalWrite(segmentos[2], LOW);
-    digitalWrite(segmentos[3], LOW);
-    digitalWrite(segmentos[4], HIGH);
-    digitalWrite(segmentos[5], LOW);
-    digitalWrite(segmentos[6], LOW);
-  }
-  if(a == HIGH && b == HIGH && c == LOW && d == HIGH){//4
-    digitalWrite(segmentos[0], LOW);
-    digitalWrite(segmentos[1], LOW);
-    digitalWrite(segmentos[2], HIGH);
-    digitalWrite(segmentos[3], LOW);
-    digitalWrite(segmentos[4], HIGH);
-    digitalWrite(segmentos[5], HIGH);
-    digitalWrite(segmentos[6], LOW);
-  }
+void manter(){//Sistema que faz com que o botão seja acionado com um click em vez de nescessitar ser pressionado continuamente
+  for(int i = 0; i < 4; i++){ 
+    int atual = digitalRead(botao[i]);
 
-  if(a == LOW && b == HIGH && c == LOW && d == HIGH){//5
-    digitalWrite(segmentos[0], LOW);
-    digitalWrite(segmentos[1], LOW);
-    digitalWrite(segmentos[2], LOW);
-    digitalWrite(segmentos[3], HIGH);
-    digitalWrite(segmentos[4], HIGH);
-    digitalWrite(segmentos[5], LOW);
-    digitalWrite(segmentos[6], LOW);
+    if(atual == LOW && atual != anterior[i])
+    {
+      estadoB[i] = !estadoB[i];
+    }
+    anterior[i] = atual;
+  }
+}
+
+void mostrar(){ //Função que traduz o valor binario para decimal
+  int soma = 0;
+  for (int i = 0; i < 4; ++i){
+    if (estadoB[i] == LOW){
+      switch(i){ //tradução
+        case 3:
+          soma += 1;
+          break;
+        case 2:
+          soma += 2;
+          break;
+        case 1:
+          soma += 4;
+          break;
+        case 0:
+          soma += 8;
+          break;
+        default:
+          soma = 0;
+          break;
+      }
+      
+    }
   }
 
-  if(a == HIGH && b == LOW && c == LOW && d == HIGH){//6
-    digitalWrite(segmentos[0], LOW);
-    digitalWrite(segmentos[1], LOW);
-    digitalWrite(segmentos[2], LOW);
-    digitalWrite(segmentos[3], HIGH);
-    digitalWrite(segmentos[4], LOW);
-    digitalWrite(segmentos[5], LOW);
-    digitalWrite(segmentos[6], LOW);
+  if(soma > 9){ //caso atinja um valor impossivel retorne
+    soma = 0;
   }
 
-  if(a == LOW && b == LOW && c == LOW && d == HIGH){//7
-    digitalWrite(segmentos[0], HIGH);
-    digitalWrite(segmentos[1], HIGH);
-    digitalWrite(segmentos[2], LOW);
-    digitalWrite(segmentos[3], LOW);
-    digitalWrite(segmentos[4], HIGH);
-    digitalWrite(segmentos[5], HIGH);
-    digitalWrite(segmentos[6], LOW);
-  }
-
-  if(a == HIGH && b == HIGH && c == HIGH && d == LOW){//8
-    digitalWrite(segmentos[0], LOW);
-    digitalWrite(segmentos[1], LOW);
-    digitalWrite(segmentos[2], LOW);
-    digitalWrite(segmentos[3], LOW);
-    digitalWrite(segmentos[4], LOW);
-    digitalWrite(segmentos[5], LOW);
-    digitalWrite(segmentos[6], LOW);
-  }
-
-  if(a == LOW && b == HIGH && c == HIGH && d == LOW){//9
-    digitalWrite(segmentos[0], LOW);
-    digitalWrite(segmentos[1], LOW);
-    digitalWrite(segmentos[2], LOW);
-    digitalWrite(segmentos[3], LOW);
-    digitalWrite(segmentos[4], HIGH);
-    digitalWrite(segmentos[5], LOW);
-    digitalWrite(segmentos[6], LOW);
+  for(int i = 0; i < 7; i++){ //mostrar
+    digitalWrite(segmentos[i], estadoS[soma][i]);
   }
 }
 
@@ -122,20 +80,7 @@ void setup() {
 }
 
 void loop() {
-
   digitalWrite(0, HIGH);
-
-  for(int i = 0; i < 4; i++){ //Sistema que faz com que o botão seja acionado com um click em vez de nescessitar ser pressionado continuamente
-    int atual = digitalRead(botao[i]);
-
-    if(atual == LOW && atual != anterior[i])
-    {
-      estadoB[i] = !estadoB[i];
-    }
-    anterior[i] = atual;
-
-  }
-  
-  mostrar(estadoB[3], estadoB[2], estadoB[1], estadoB[0] );
-
+  manter();
+  mostrar();
 }
